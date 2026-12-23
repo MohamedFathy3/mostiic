@@ -1,0 +1,167 @@
+@import 'tailwindcss';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@plugin '@iconify/tailwind4';
+
+/* خط Cairo متخزن جوه المشروع (رخصة OFL) */
+@font-face { font-family: 'Cairo Variable'; src: url('./fonts/cairo-arabic.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: 'Cairo Variable'; src: url('./fonts/cairo-latin.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2012-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+
+/* الألوان كلها من هنا. غيّر primary وprimary-dark يتغير السيستم كله */
+@theme {
+  --font-sans: 'Cairo Variable', Tahoma, sans-serif;
+  --font-logo: 'Cormorant Garamond', serif;
+  --color-primary: rgb(26 101 164);
+  --color-primary-dark: rgb(9 51 98);
+  --color-success: var(--color-green-600);
+  --color-warning: var(--color-amber-500);
+  --color-danger: var(--color-red-700);
+  --color-gold: rgb(196 160 92);
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / .04), 0 10px 28px -14px rgb(15 23 42 / .16);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / .05), 0 18px 40px -18px rgb(9 51 98 / .35);
+}
+
+@layer base {
+  * { min-width: 0; border-color: var(--color-slate-200); }
+  html { min-height: 100%; background: radial-gradient(1200px 600px at 100% -10%, rgb(255 255 255 / .14), transparent 60%), radial-gradient(900px 500px at -10% 110%, rgb(0 0 0 / .18), transparent 60%), linear-gradient(160deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 62%, black)) fixed var(--color-primary); }
+  body { @apply min-h-dvh overflow-x-clip font-sans font-medium text-slate-700 antialiased; line-height: 1.7; }
+  b, strong { @apply font-bold; }
+  h1 { @apply text-[1.65rem] font-bold leading-relaxed tracking-tight text-slate-800; }
+  h2 { @apply text-lg font-bold leading-relaxed text-slate-800; }
+  h3 { @apply text-base font-semibold text-slate-800 leading-relaxed; font-size: 1.0625rem; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid color-mix(in srgb, var(--color-primary) 45%, white); outline-offset: 2px; }
+  ::placeholder { @apply text-slate-500 font-medium; }
+}
+
+@layer components {
+  /* أزرار */
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-600 whitespace-nowrap no-underline shadow-xs transition duration-200 hover:border-primary hover:text-primary disabled:cursor-default disabled:opacity-50; }
+  .btn-primary { @apply border-primary bg-primary font-semibold text-white shadow-[0_8px_20px_-10px_rgb(26_101_164/.8)] hover:border-primary-dark hover:bg-primary-dark hover:text-white; background-image: linear-gradient(180deg, rgb(255 255 255 / .12), transparent); }
+  .btn-danger { @apply border-red-200 bg-red-50 text-danger hover:border-danger hover:bg-danger hover:text-white; }
+  .btn-link { @apply inline-flex min-h-9 items-center gap-1 rounded-full px-2 text-sm text-primary hover:bg-primary/10; }
+
+  /* خانات */
+  .field, .bar select, .bar input { @apply min-h-11 rounded-full border border-slate-300 bg-white px-5 text-sm shadow-xs transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15; }
+  .field { @apply w-full; }
+  textarea.field { @apply min-h-24 resize-y rounded-2xl py-3; }
+  .field[aria-invalid='true'] { @apply border-danger; }
+  select.field, .bar select { @apply appearance-none pe-10; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat left 14px center / 16px; }
+  .switch { @apply relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-slate-300 transition before:absolute before:inset-y-0.5 before:start-0.5 before:size-5 before:rounded-full before:bg-white before:shadow before:transition-all checked:bg-primary checked:before:start-[1.125rem]; }
+
+  /* صناديق */
+  .box { @apply rounded-[1.25rem] border border-slate-200/70 bg-white p-5; box-shadow: var(--shadow-soft); }
+  .card { @apply grid content-start gap-2.5 rounded-[1.25rem] border border-slate-200/70 bg-white p-5; box-shadow: var(--shadow-soft); }
+  a.card { @apply no-underline transition duration-300 hover:-translate-y-0.5 hover:border-primary/40; }
+  a.card:hover { box-shadow: var(--shadow-lift); }
+  .card.late, .item.late { @apply border-red-200 bg-red-50; }
+  .card.done, .item.done { @apply bg-slate-50; }
+  .cards { @apply grid items-start gap-5; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+  .item { @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-2xl border border-slate-200/70 bg-white px-5 py-3.5 transition hover:border-primary/30; box-shadow: var(--shadow-soft); }
+  .item > button:first-child { @apply block text-start; }
+  .empty { @apply grid justify-items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white/60 px-4 py-10 text-center text-slate-500; }
+  .tag { @apply inline-block rounded-full bg-slate-200/80 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-slate-600; }
+  .tag.blue { @apply bg-primary/12 text-primary-dark; }
+  .tag.red { @apply bg-red-100 text-red-800; }
+  .tag.ok { @apply bg-green-100 text-green-800; }
+  .prog { @apply h-2 overflow-hidden rounded-full bg-slate-200; }
+  .prog i { @apply block h-full rounded-full bg-primary transition-[width] duration-300; }
+  .pic { @apply block aspect-[4/3] w-full rounded-xl bg-slate-100 object-contain; }
+  .thumbs { @apply grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-2; }
+  .thumbs img { @apply block aspect-square w-full rounded-lg object-cover; }
+
+  /* جدول كل صف فيه كارت */
+  .table-report { @apply w-full border-separate border-spacing-x-0 border-spacing-y-2.5 text-sm; }
+  .table-report th { @apply px-5 pb-0 pt-1 text-start font-semibold whitespace-nowrap text-slate-500; }
+  .table-report td { @apply border-y border-slate-200/70 bg-white px-5 py-3.5 first:rounded-s-2xl first:border-s last:rounded-e-2xl last:border-e; box-shadow: 0 1px 2px rgb(15 23 42 / .04); }
+  .table-report tr.late td { @apply border-red-200 bg-red-50; }
+  .table-report tr:hover td { @apply bg-slate-50; }
+
+  /* ترتيب */
+  .mut { @apply text-slate-500; }
+  .small { @apply text-sm; }
+  .red { @apply text-danger; }
+  .num { font-variant-numeric: tabular-nums; }
+  .row { @apply flex flex-wrap items-center gap-x-3.5 gap-y-2.5; }
+  .between { @apply justify-between; }
+  .stack { @apply grid gap-4; }
+  .pair { @apply grid grid-cols-1 gap-3 sm:grid-cols-2; }
+  .scroll { @apply overflow-x-auto; }
+  .link { @apply text-primary underline-offset-4 hover:underline; }
+  .logo { @apply font-logo text-2xl leading-none tracking-wide no-underline; font-weight: 500; }
+  .tabs { @apply flex gap-1 overflow-x-auto rounded-full border border-slate-200/70 bg-white p-1.5; scrollbar-width: none; box-shadow: var(--shadow-soft); }
+  .tabs a { @apply flex min-h-10 flex-none items-center gap-2 rounded-full px-4 text-sm text-slate-600 no-underline transition hover:bg-slate-100; }
+  .tabs a.active { @apply bg-primary font-semibold text-white shadow-[0_6px_16px_-6px_rgb(26_101_164/.6)]; }
+
+  /* القايمة الجانبية */
+  .side { @apply sticky top-0 hidden h-dvh shrink-0 flex-col gap-6 overflow-y-auto p-5 text-white/85 md:flex; scrollbar-width: thin; scrollbar-color: #ffffff40 transparent; }
+  .side a { @apply relative flex min-h-11 items-center gap-3 rounded-full px-5 text-sm no-underline transition hover:bg-white/10 hover:text-white; }
+  .side a.active { @apply bg-white font-semibold text-slate-800 shadow-[0_8px_24px_-10px_rgb(0_0_0/.45)]; }
+  .side .group-label { @apply text-[0.7rem] tracking-wide text-white/60; }
+  .side a.active > span:first-child, .tabs a:not(.active) > span:first-child, .btn:not(.btn-primary, .btn-danger) > span[aria-hidden] { color: var(--color-primary); }
+  .side.mini a { @apply justify-center rounded-xl px-0; }
+  .dock { @apply fixed inset-x-0 bottom-0 z-20 flex border-t bg-white px-1 pt-1.5 shadow-[0_-4px_16px_#0000001a] md:hidden; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .dock a { @apply flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-xs text-slate-500 no-underline; }
+  .dock a.active { @apply bg-primary/10 font-semibold text-primary; }
+
+  /* نافذة ورسالة */
+  dialog { @apply m-auto w-[min(576px,calc(100vw-24px))] max-h-[calc(100dvh-24px)] rounded-2xl bg-white p-5 text-slate-700 shadow-xl; }
+  dialog.wide { @apply w-[min(1080px,calc(100vw-24px))]; }
+  dialog::backdrop { background: rgb(9 51 98 / .55); backdrop-filter: blur(4px); }
+  dialog[open] { animation: pop .18s ease-out; }
+  #toast { @apply fixed inset-x-0 top-4 bottom-auto z-50 mx-auto my-0 flex w-fit max-w-[calc(100vw-24px)] items-center gap-3 rounded-xl border-0 bg-green-700 px-5 py-3 text-sm font-semibold text-white shadow-lg; }
+  #toast.bad { @apply bg-danger; }
+
+  .cal { @apply grid grid-cols-7 gap-1.5; }
+  .cal > b { @apply text-center text-sm font-medium text-slate-500; }
+  .cal > div { @apply min-h-14 rounded-xl border bg-white p-2 text-sm sm:min-h-24; }
+  .cal .now { @apply ring-2 ring-primary; }
+  .cal a { @apply mt-1 block h-2 truncate rounded-full bg-primary/15 text-[0px] text-primary-dark no-underline sm:h-auto sm:px-2 sm:py-0.5 sm:text-xs; }
+
+  /* الورشة: زراير كبيرة وواضحة */
+  .portal .btn { @apply min-h-15 w-full text-lg whitespace-normal; }
+  .portal .btn-link { @apply min-h-12 justify-center text-base; }
+  .portal .say { @apply rounded-2xl bg-primary/10 px-4 py-3 text-lg text-primary-dark; }
+  .portal .say.ok { @apply bg-green-100 text-green-900; }
+  .portal .say.bad { @apply bg-red-100 text-red-900; }
+  .portal .pic { @apply aspect-auto max-h-[460px]; }
+
+  /* الشاشة العامة */
+  .screen { @apply grid min-h-dvh content-start text-white; padding: 2vw; gap: 1.8vw; font-size: clamp(16px, 1.35vw, 28px); }
+  .screen h1 { font-size: clamp(30px, 3.4vw, 72px); line-height: 1.4; }
+  .screen h2 { font-size: 1.15em; }
+  .screen .panel { @apply rounded-3xl bg-slate-100 text-slate-700; padding: 1.8vw; }
+  .screen .pct { @apply font-bold text-primary; font-size: clamp(76px, 10vw, 210px); line-height: 1.1; direction: ltr; }
+  .screen .secs > div { @apply grid items-center; grid-template-columns: 8.5em minmax(0, 1fr) auto; gap: 1em; }
+  .screen .prog { height: .7em; }
+  .screen li { @apply rounded-xl border bg-white; padding: .5em .9em; margin-bottom: .45em; }
+  .screen li.late { @apply border-red-200 bg-red-50; }
+  .screen li.next { @apply border-primary bg-primary text-white; }
+  .screen li.past { @apply border-transparent bg-transparent text-slate-500; }
+
+  .report { @apply min-h-dvh bg-white text-black; }
+  .paper { @apply min-h-dvh bg-slate-100 py-8 text-slate-800; }
+  .client { @apply bg-slate-100 text-slate-700; }
+  [dir='ltr'] .dir-flip { transform: scaleX(-1); }
+  [dir='ltr'] select.field, [dir='ltr'] .bar select { background-position: right 1rem center; }
+  .labels { @apply grid gap-3; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+  .label { @apply flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 text-start transition; }
+  .label.off { @apply opacity-30 grayscale; }
+  .print-only { display: none; }
+  .scanline { animation: scan 2.2s ease-in-out infinite alternate; }
+  @keyframes scan { to { top: 82%; } }
+  .client > header { background: radial-gradient(900px 500px at 100% 0, rgb(255 255 255 / .16), transparent 60%), linear-gradient(150deg, var(--color-primary), var(--color-primary-dark)); }
+  .client h1, .memory h1 { color: inherit; }
+  .paper article { @apply mx-auto grid max-w-[860px] gap-7 rounded-3xl bg-white p-10 max-sm:p-5; box-shadow: var(--shadow-lift); }
+  .paper .lines { @apply w-full text-sm; border-collapse: collapse; }
+  .paper .lines th { @apply bg-primary-dark px-3 py-2.5 text-start font-semibold text-white first:rounded-s-xl last:rounded-e-xl; }
+  .paper .lines td { @apply border-b border-slate-100 px-3 py-3 align-top; }
+  .paper .lines .n { @apply text-end whitespace-nowrap; }
+  .report > div { @apply mx-auto grid max-w-[820px] gap-6 p-7; }
+  .report img { @apply max-h-64 max-w-full object-contain; }
+  .report .table-report { @apply border-collapse; }
+  .report .table-report td { @apply rounded-none border-x-0 border-b px-2 py-1.5 shadow-none; }
+  .report .table-report th { @apply px-2; }
+}
+@keyframes pop { from { opacity: 0; transform: scale(.96); } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+@media print { body:has(.print-only) .side, body:has(.print-only) header, body:has(.print-only) .dock { display: none !important; } main:has(.print-only) { padding: 0 !important; box-shadow: none !important; background: white !important; } .print-only { display: grid; grid-template-columns: repeat(3, 1fr); } .print-only .label { border: 1px dashed #cbd5e1; border-radius: 0; height: 37mm; padding: 3mm; break-inside: avoid; } html { background: white; } .paper { background: white; padding: 0; } .paper article { box-shadow: none; padding: 0; border-radius: 0; } .paper .lines th { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .paper header { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .noprint { display: none !important; } .report > div { padding: 0; } .report section, .report tr, .report figure { break-inside: avoid; } @page { margin: 14mm; } }

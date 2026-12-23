@@ -1,0 +1,13 @@
+import { ROLE, UserIn, UserPatch } from '@mostiic/shared';
+import { patch, post } from '../lib/api';
+import { useDo, useGet, useMe } from '../lib/live';
+import type { Party, User } from '../lib/types';
+import { DataTable, FormButton, Load, PageHead, Sure, type Field } from '../ui/kit';
+
+export default function Users() {
+  const q = useGet<User[]>(['users'], '/users'), ps = useGet<Party[]>(['parties'], '/parties'), st = useGet<{ bytes: number; count: number }>(['files', 'usage'], '/storage'), { data: me } = useMe(), admin = me?.role === 'admin', act = useDo((u: User) => patch(`/users/${u.id}`, { active: !u.active }), [['users']]);
+  const roles = admin ? ROLE : { workshop: ROLE.workshop }, F = (edit: boolean): Field[] => [{ name: 'name', label: 'الاسم' }, { name: 'username', label: 'اسم المستخدم', half: true, hint: 'اسم سهل أو رقم الموبايل' }, { name: 'password', label: edit ? 'رقم سري جديد' : 'الرقم السري', half: true, hint: edit ? 'سيبه فاضي لو مش هتغيّره' : 'للورش 4 أرقام كفاية، ولغيرهم 8 حروف' }, { name: 'role', label: 'الدور', type: 'select', options: roles, half: true }, { name: 'partyId', label: 'لو ورشة: أنهي واحدة', type: 'select', none: 'مش ورشة', options: (ps.data ?? []).filter((p) => p.type === 'workshop').map((p) => [p.id, p.name]), half: true }, { name: 'email', label: 'الإيميل' }];
+  return <div className="grid gap-6"><PageHead icon="users" title="اليوزرات" note={st.data && `الملفات ${(st.data.bytes / 1e9).toFixed(2)} جيجا. المجاني في Cloudflare لحد 10 جيجا`}><FormButton label="يوزر جديد" icon="add" cls="btn btn-primary" fields={F(false)} init={{ role: 'workshop' }} schema={UserIn} submit="اعمل اليوزر" onSend={(v) => post('/users', v)} /></PageHead>
+    <Load q={q}>{(l) => <DataTable rows={l} find="دوّر بالاسم" search={(u) => `${u.name} ${u.username ?? ''}`} cols={[{ head: 'الاسم', cell: (u) => <span className="font-semibold">{u.name}</span> }, { head: 'اسم المستخدم', cell: (u) => <bdi>{u.username}</bdi> }, { head: 'الدور', cell: (u) => <span className="tag blue">{ROLE[u.role]}</span> }, { head: 'الورشة', cell: (u) => u.partyId ? ps.data?.find((p) => p.id === u.partyId)?.name : null }, { head: 'الحالة', cell: (u) => <span className={`tag ${u.active ? 'ok' : 'red'}`}>{u.active ? 'شغال' : 'مقفول'}</span> },
+      { head: '', cell: (u) => (admin || u.role === 'workshop') && <div className="flex gap-2"><FormButton label="عدّل" fields={F(true).filter((f) => u.id !== me?.id || f.name !== 'role')} init={u} schema={UserPatch} submit="احفظ" onSend={(v) => patch(`/users/${u.id}`, v)} />{u.id !== me?.id && <Sure cls="btn-link" label={u.active ? 'اقفل' : 'افتح'} onYes={() => act.mutate(u)} />}</div> }]} />}</Load></div>;
+}

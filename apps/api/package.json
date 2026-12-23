@@ -1,0 +1,38 @@
+{
+  "name": "@mostiic/api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
+    "build": "esbuild src/server.ts src/db/migrate.ts src/db/seed-now.ts src/db/backup-now.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:@mostiic/shared=../../packages/shared/src/index.ts --outdir=dist --outbase=src",
+    "start": "node --env-file-if-exists=../../.env dist/server.js",
+    "typecheck": "tsc -p .",
+    "test": "node --env-file-if-exists=../../.env --import tsx --test test/*.test.ts",
+    "db:generate": "drizzle-kit generate --dialect sqlite --schema ./src/db/schema.ts --out ./drizzle",
+    "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate.ts",
+    "db:backup": "tsx --env-file-if-exists=../../.env src/db/backup-now.ts",
+    "db:seed": "tsx --env-file-if-exists=../../.env src/db/seed-now.ts"
+  },
+  "dependencies": {
+    "@fastify/compress": "^9.4.2",
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/jwt": "^10.2.9",
+    "@fastify/rate-limit": "^11.3.1",
+    "@fastify/static": "^11.0.0",
+    "@mostiic/shared": "^1.0.0",
+    "aws4fetch": "^1.0.20",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.10",
+    "nodemailer": "^10.6.10",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/nodemailer": "^8.0.2",
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2"
+  }
+}

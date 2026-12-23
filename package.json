@@ -1,0 +1,29 @@
+{
+  "name": "mostiic",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev -w @mostiic/api\" \"npm run dev -w @mostiic/web\"",
+    "build": "npm run build -w @mostiic/web && npm run build -w @mostiic/api",
+    "start": "npm run start -w @mostiic/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test -w @mostiic/api",
+    "db:generate": "npm run db:generate -w @mostiic/api",
+    "db:migrate": "npm run db:migrate -w @mostiic/api",
+    "db:backup": "npm run db:backup -w @mostiic/api",
+    "db:seed": "npm run db:seed -w @mostiic/api"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.16",
+    "typescript": "5.9"
+  }
+}

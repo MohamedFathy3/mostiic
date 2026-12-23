@@ -1,0 +1,8 @@
+# MySQL للتطوير على جهازك بس. الباسورد هنا مش للتشغيل الحقيقي
+services:
+  mysql:
+    image: mysql:8.4
+    ports: ["127.0.0.1:3306:3306"]
+    environment: { MYSQL_DATABASE: mostiic, MYSQL_USER: mostiic, MYSQL_PASSWORD: mostiic, MYSQL_RANDOM_ROOT_PASSWORD: "1" }
+    volumes: [db:/var/lib/mysql, ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql]
+volumes: { db: {} }

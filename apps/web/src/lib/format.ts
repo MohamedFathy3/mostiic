@@ -1,0 +1,11 @@
+import { LOCALE as L, en } from './lang';
+const f = (o: Intl.DateTimeFormatOptions) => { const x = new Intl.DateTimeFormat(L, o); return (d?: string | null) => (d ? x.format(new Date(d)) : ''); };
+export const day = f({ weekday: 'short', day: 'numeric', month: 'short' });
+export const fullDay = f({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+export const time = f({ hour: '2-digit', minute: '2-digit' });
+export const when = (d?: string | null) => (d ? `${day(d)}${en ? ', ' : '، '}${time(d)}` : 'من غير ميعاد');
+export const num = (n: number) => n.toLocaleString('en-US');
+export const egp = (n?: number) => `${num(n ?? 0)} ج.م`;
+export const isLate = (d?: string | null) => !!d && new Date(d).getTime() < Date.now();
+export const plus = (d: string | Date, days: number) => new Date(new Date(d).getTime() + days * 864e5).toISOString();
+export const ago = (d: string) => { const m = Math.max(0, Math.round((Date.now() - +new Date(d)) / 6e4)); return m < 1 ? 'دلوقتي' : m < 60 ? `من ${m} دقيقة` : m < 1440 ? `من ${Math.floor(m / 60)} ساعة` : `من ${Math.floor(m / 1440)} يوم`; };

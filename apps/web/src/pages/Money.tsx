@@ -1,0 +1,18 @@
+import { Link } from 'react-router-dom';
+import { AdvanceIn, type Finance } from '@mostiic/shared';
+import { post } from '../lib/api';
+import { day, num } from '../lib/format';
+import { useGet } from '../lib/live';
+import type { Owed, User } from '../lib/types';
+import { FormButton, Icon, Load, PageHead, Stats, Tbl } from '../ui/kit';
+
+type D = { events: (Finance & { id: number; title: string; startsAt: string })[]; parties: Owed[]; custody: { id: number; name: string; given: number; spent: number; left: number }[]; payroll: { paid: number; due: number } };
+export default function Money() {
+  const q = useGet<D>(['finance'], '/finance'), us = useGet<User[]>(['users'], '/users'), sum = <T,>(l: T[], f: (x: T) => number) => num(Math.round(l.reduce((a, x) => a + f(x), 0) * 100) / 100);
+  return <div className="stack" style={{ gap: 26 }}><PageHead icon="money" title="الفلوس"><Link className="btn" to="/reports"><Icon name="chart" />تقرير الشهر</Link><FormButton label="عهدة" icon="hand" cls="btn btn-primary" fields={[{ name: 'userId', label: 'مين', type: 'select', options: (us.data ?? []).filter((u) => u.active && u.role !== 'workshop').map((u) => [u.id, u.name]) }, { name: 'kind', label: 'الحركة', type: 'select', options: { give: 'استلم عهدة', back: 'رجّع باقي' }, half: true }, { name: 'amount', label: 'المبلغ (ج.م)', type: 'number', half: true }, { name: 'givenAt', label: 'التاريخ', type: 'date' }, { name: 'note', label: 'ملاحظة' }]} init={{ givenAt: new Date().toISOString() }} schema={AdvanceIn} submit="سجّل" onSend={(v) => post('/advances', v)} /></PageHead>
+    <Load q={q}>{(d) => <><Stats items={[{ icon: 'bag', title: 'باقي عند العملاء', value: sum(d.events, (e) => e.clientLeft), note: 'ج.م', main: true }, { icon: 'send', title: 'مستحق للورش والموردين', value: sum(d.parties, (p) => p.dueNow), note: 'دلوقتي' }, { icon: 'hand', title: 'عهد مع الفريق', value: sum(d.custody, (c) => c.left) }]} />
+      {(() => { const cash = d.events.reduce((a, e) => a + e.cash, 0), net = Math.round((cash - d.payroll.paid) * 100) / 100; return <Stats items={[{ icon: 'chart', title: 'الكاش من الإيفنتات', value: num(Math.round(cash * 100) / 100), note: 'اللي دخل ناقص اللي اتدفع' }, { icon: 'payroll', title: 'مرتبات اتصرفت', value: num(d.payroll.paid), note: 'مصروف شركة مش على إيفنت' }, { icon: 'bill', title: 'مرتبات مستنية الصرف', value: num(d.payroll.due), bad: d.payroll.due > 0 }, { icon: 'money', title: 'صافي الكاش بعد المرتبات', value: num(net), bad: net < 0, main: true }]} />; })()}
+      <Tbl title="الإيفنتات" head={['الإيفنت', 'التاريخ', 'الإيراد', 'التكلفة', 'المكسب', 'العميل باقي عليه']} rows={d.events.map((e) => <tr key={e.id}><td><Link className="link" to={`/events/${e.id}/money`}>{e.title}</Link></td><td>{day(e.startsAt)}</td><td className="num">{num(e.revenue)}</td><td className="num">{num(e.cost)}{e.budgetUsed > 100 && <span className="red small"> عدّى الميزانية</span>}</td><td className={`num ${e.profit < 0 ? 'red' : ''}`} dir="ltr" style={{ textAlign: 'right' }}>{num(e.profit)}</td><td className="num">{num(e.clientLeft)}</td></tr>)} />
+      <Tbl title="حساب كل ورشة ومورد في كل الإيفنتات" head={['الاسم', 'المتفق', 'اتدفع', 'مستحق دلوقتي', 'الباقي كله']} rows={d.parties.map((p) => <tr key={p.id}><td>{p.name}</td><td className="num">{num(p.agreed)}</td><td className="num">{num(p.paid)}</td><td className={`num ${p.dueNow ? 'red' : ''}`}>{num(p.dueNow)}</td><td className="num">{num(p.left)}</td></tr>)} />
+      <Tbl title="العهد" head={['الاسم', 'استلم', 'صرف', 'معاه']} rows={d.custody.map((c) => <tr key={c.id}><td>{c.name}</td><td className="num">{num(c.given)}</td><td className="num">{num(c.spent)}</td><td className="num">{num(c.left)}</td></tr>)} /></>}</Load></div>;
+}
